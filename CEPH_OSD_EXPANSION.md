@@ -3,23 +3,23 @@
 ## 1. Task background
 
 A few days ago, we added one new 1.9 TB-class disk to each of our three
-Wahda server nodes. Today, our senior asked us to add those disks to the
+CephServer server nodes. Today, our senior asked us to add those disks to the
 existing Ceph cluster as new OSDs.
 
 Our goal was to add the new disks without disturbing the existing OSDs,
 then verify that Ceph had deployed them successfully and was
 redistributing data.
 
-## 2. Existing Wahda cluster
+## 2. Existing CephServer cluster
 
-We performed the task from `thewahda4`, which has the `_admin` label and
+We performed the task from `thecephServer4`, which has the `_admin` label and
 the Ceph administrative configuration.
 
   Host          Existing OSD   Existing disk   New disk
   ------------- -------------- --------------- ------------
-  `thewahda4`   `osd.0`        `/dev/sda`      `/dev/sdc`
-  `thewahda5`   `osd.1`        `/dev/sda`      `/dev/sdc`
-  `thewahda6`   `osd.2`        `/dev/sda`      `/dev/sdc`
+  `thecephServer4`   `osd.0`        `/dev/sda`      `/dev/sdc`
+  `thecephServer5`   `osd.1`        `/dev/sda`      `/dev/sdc`
+  `thecephServer6`   `osd.2`        `/dev/sda`      `/dev/sdc`
 
 The cluster was running Ceph 19.2.3 and was managed through the Ceph
 Orchestrator.
@@ -27,7 +27,7 @@ Orchestrator.
 > **Important:** Verify the device on each host. Never assume `/dev/sdc`
 > refers to the intended new disk on every server.
 
-## 3. Precautions before adding a disk
+## 3. Precautions before adding a diskf
 
 1.  Confirm that the disk is attached to the correct server.
 2.  Confirm its size, model and serial number using `lsblk`.
@@ -45,7 +45,7 @@ the disk before the Orchestrator provisions it.
 
 ## 4. Step 1 --- Check the cluster
 
-Run these commands from `thewahda4`, the Ceph admin node.
+Run these commands from `thecephServer4`, the Ceph admin node.
 
 ### Overall cluster health
 
@@ -83,7 +83,7 @@ Shows where OSD daemons are running and their runtime status.
 
 ## 5. Step 2 --- Verify the new disk on every host
 
-Run these checks on `thewahda4`, `thewahda5` and `thewahda6`.
+Run these checks on `thecephServer4`, `thecephServer5` and `thecephServer6`.
 
 ### List disks
 
@@ -116,7 +116,7 @@ contents, stop and investigate before proceeding.
 
 ## 6. Step 3 --- Inspect the existing YAML files
 
-On `thewahda4`, list the OSD files:
+On `thecephServer4`, list the OSD files:
 
 ``` bash
 ls -l *_osd.yml
@@ -125,18 +125,18 @@ ls -l *_osd.yml
 Read the three specifications:
 
 ``` bash
-cat thewahda4_osd.yml
-cat thewahda5_osd.yml
-cat thewahda6_osd.yml
+cat thecephServer4_osd.yml
+cat thecephServer5_osd.yml
+cat thecephServer6_osd.yml
 ```
 
-The original `thewahda4_osd.yml` looked like this:
+The original `thecephServer4_osd.yml` looked like this:
 
 ``` yaml
 service_type: osd
-service_id: thewahda4_osd
+service_id: thecephServer4_osd
 placement:
-  host_pattern: 'thewahda4'
+  host_pattern: 'thecephServer4'
 spec:
   data_devices:
     paths:
@@ -156,13 +156,13 @@ What the fields mean:
 We preserved the existing `/dev/sda` entry and added the new `/dev/sdc`
 entry.
 
-### `thewahda4_osd.yml`
+### `thecephServer4_osd.yml`
 
 ``` yaml
 service_type: osd
-service_id: thewahda4_osd
+service_id: thecephServer4_osd
 placement:
-  host_pattern: 'thewahda4'
+  host_pattern: 'thecephServer4'
 spec:
   data_devices:
     paths:
@@ -170,13 +170,13 @@ spec:
     - /dev/sdc
 ```
 
-### `thewahda5_osd.yml`
+### `thecephServer5_osd.yml`
 
 ``` yaml
 service_type: osd
-service_id: thewahda5_osd
+service_id: thecephServer5_osd
 placement:
-  host_pattern: 'thewahda5'
+  host_pattern: 'thecephServer5'
 spec:
   data_devices:
     paths:
@@ -184,13 +184,13 @@ spec:
     - /dev/sdc
 ```
 
-### `thewahda6_osd.yml`
+### `thecephServer6_osd.yml`
 
 ``` yaml
 service_type: osd
-service_id: thewahda6_osd
+service_id: thecephServer6_osd
 placement:
-  host_pattern: 'thewahda6'
+  host_pattern: 'thecephServer6'
 spec:
   data_devices:
     paths:
@@ -201,7 +201,7 @@ spec:
 Edit a file using `nano`:
 
 ``` bash
-nano thewahda4_osd.yml
+nano thecephServer4_osd.yml
 ```
 
 Save with `Ctrl+O`, press `Enter`, then exit with `Ctrl+X`. Repeat for
@@ -210,9 +210,9 @@ the other two files.
 Verify the contents:
 
 ``` bash
-cat thewahda4_osd.yml
-cat thewahda5_osd.yml
-cat thewahda6_osd.yml
+cat thecephServer4_osd.yml
+cat thecephServer5_osd.yml
+cat thecephServer6_osd.yml
 ```
 
 Before applying, confirm that each file has the correct hostname and
@@ -226,7 +226,7 @@ device paths.
 
 ## 8. Step 5 --- Apply the YAML specifications
 
-We ran the Orchestrator commands from `thewahda4`, the admin node. We
+We ran the Orchestrator commands from `thecephServer4`, the admin node. We
 did not need to SSH into each target host to apply its YAML file.
 
 The command format is:
@@ -237,10 +237,10 @@ ceph orch apply -i <filename>
 
 We applied the specifications one at a time:
 
-### Add the OSD on `thewahda4`
+### Add the OSD on `thecephServer4`
 
 ``` bash
-ceph orch apply -i thewahda4_osd.yml
+ceph orch apply -i thecephServer4_osd.yml
 ```
 
 The Orchestrator provisions the matching device and deploys the OSD
@@ -258,21 +258,21 @@ each OSD addition. Recovery can continue in the background.
 Apply one specification, verify the new OSD, and then proceed according
 to the senior's deployment procedure.
 
-### Add the OSD on `thewahda5`
+### Add the OSD on `thecephServer5`
 
 ``` bash
-ceph orch apply -i thewahda5_osd.yml
+ceph orch apply -i thecephServer5_osd.yml
 ```
 
-### Add the OSD on `thewahda6`
+### Add the OSD on `thecephServer6`
 
 ``` bash
-ceph orch apply -i thewahda6_osd.yml
+ceph orch apply -i thecephServer6_osd.yml
 ```
 
 ## 9. Step 6 --- Verify that the new OSD joined
 
-After applying a specification, run these commands from `thewahda4`.
+After applying a specification, run these commands from `thecephServer4`.
 
 ### Check OSD placement and status
 
@@ -403,13 +403,13 @@ final state is confirmed with the senior/team.
 
 ## 13. Result of our task
 
-We added one new OSD to each of the three Wahda hosts.
+We added one new OSD to each of the three CephServer hosts.
 
   Host          Original OSD     New OSD       Final OSD count
   ------------- ---------------- ----------- -----------------
-  `thewahda4`   `osd.0`          `osd.3`                     2
-  `thewahda5`   `osd.1`          `osd.4`                     2
-  `thewahda6`   `osd.2`          `osd.5`                     2
+  `thecephServer4`   `osd.0`          `osd.3`                     2
+  `thecephServer5`   `osd.1`          `osd.4`                     2
+  `thecephServer6`   `osd.2`          `osd.5`                     2
   **Total**     **3 existing**   **3 new**               **6**
 
 At our last verification, all six OSDs were `up` and `in`. The cluster
