@@ -1,9 +1,9 @@
-**Environment:** Wahda Ceph production cluster  
-**Execution host:** `thewahda4`(can be admin nodein your case)  
+**Environment:** Server Ceph production cluster  
+**Execution host:** `theserver4`(can be admin nodein your case)  
 **Execution user:** `root`  
 **Purpose:** Perform read-only checks after the Ceph OSD expansion.
 
-> Run these commands from `thewahda4` as root. These checks are intended for verification; do not make configuration or recovery changes as part of this checklist.
+> Run these commands from `theserver4` as root. These checks are intended for verification; do not make configuration or recovery changes as part of this checklist.
 
 ---
 
@@ -29,9 +29,9 @@ ceph osd tree
 
 **Expected host-to-OSD mapping:**
 
-- `thewahda4`: OSD.0 and OSD.3
-- `thewahda5`: OSD.1 and OSD.4
-- `thewahda6`: OSD.2 and OSD.5
+- `theserver4`: OSD.0 and OSD.3
+- `theserver5`: OSD.1 and OSD.4
+- `theserver6`: OSD.2 and OSD.5
 
 ### C. OSD utilization
 
